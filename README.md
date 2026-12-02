@@ -1,27 +1,21 @@
-# Amor en diciembre: GitHub Pages y Supabase
+# Amor en diciembre
 
-Aplicación estática Next.js para GitHub Pages, conectada directamente a Supabase Auth, Postgres y Storage. La seguridad depende de ejecutar correctamente `supabase/migrations/001_advent.sql` en el proyecto de Supabase y de mantener RLS activo. La clave publicable de Supabase se incluye en el navegador y no es secreta. No incluyas claves secretas, contraseñas ni sorpresas en el código o repositorio.
+Calendario público de Adviento para GitHub Pages y Supabase. El sitio no requiere cuentas. El panel de edición se abre con un enlace secreto que recibe el propietario; no lo incluyas en código, archivos públicos ni mensajes a destinatarios del calendario. El enlace otorga control completo del contenido; quien lo tenga puede modificarlo. Si se pierde o se comparte por error, debe rotarse el hash en `advent_private.admin_secret` desde Supabase SQL Editor.
 
-## Configuración de Supabase
+Cualquier visitante puede abrir el regalo del día y esta apertura es compartida por todos. Los días pasados sin abrir quedan cerrados. El estado se guarda en Supabase, no en el teléfono. La hora de PostgreSQL se interpreta en America/Lima. No se expone el contenido futuro, y los archivos del bucket `surprises` son privados; los archivos de regalos ya abiertos pueden ser leídos por cualquier visitante del calendario público.
 
-En un proyecto nuevo y vacío, ejecuta `supabase/migrations/001_advent.sql` en SQL Editor. Este archivo crea tablas, políticas, funciones y un bucket privado. Crea dos usuarios confirmados en Authentication y asigna sus UUID en SQL Editor:
+## Configuración
 
-```sql
-insert into public.members(user_id,role) values
-('UUID-ADMIN','admin'),
-('UUID-DESTINATARIA','partner');
-```
+El proyecto de Supabase ya fue configurado con las migraciones `001_advent.sql` y `002_public_calendar.sql`; no volver a ejecutarlas sobre una base ya configurada. La segunda requiere insertar el hash SHA-256 del enlace de administración en `advent_private.admin_secret`; nunca guardar el enlace secreto en el repositorio. Las claves `anon`/publishable de Supabase son públicas y la seguridad depende de las políticas RLS y de las funciones SQL.
 
-Desactiva nuevos registros públicos en Authentication. Los usuarios no autorizados no tienen acceso por RLS. Usa contraseñas fuertes. No expongas la clave service_role.
+El repositorio se publica mediante GitHub Actions. La variable de repositorio `SUPABASE_PUBLISHABLE_KEY` contiene la clave publicable de Supabase. Cambios en `main` generan una nueva versión de GitHub Pages.
+
+## Uso
+
+Abre el enlace privado del panel, selecciona un día, añade uno o varios bloques y pulsa **Guardar borrador** o **Publicar**. El borrador no cambia la publicación existente. Subidas de imágenes, videos y audios se almacenan en un bucket privado. Cada regalo debe publicarse antes de terminar su día; si falta contenido, no se marca abierto. El texto, las imágenes y los enlaces de regalos futuros no se envían al calendario público.
+
+Las URLs de descarga de archivos abiertos tienen una validez de cinco minutos. Para renovar una URL, vuelve a abrir el recuerdo. El sitio público y su código son visibles para todos; no coloques sorpresas, contraseñas o el enlace de administrador en el repositorio.
 
 ## Desarrollo
 
-Node 22 o superior. Instala con `npm ci`. Configura `NEXT_PUBLIC_SUPABASE_KEY` con la clave publicable del proyecto y ejecuta `npm run dev`. El proyecto está configurado para el subdirectorio `/amor-en-diciembre`.
-
-## Publicación
-
-GitHub Actions compila y publica en Pages. Define la variable de repositorio `SUPABASE_PUBLISHABLE_KEY` y configura Pages con GitHub Actions. El sitio estático y su código son públicos; solo los datos de Supabase, bajo las políticas de la migración, son privados. Los archivos abiertos se sirven mediante URLs temporales. El reloj de PostgreSQL controla las aperturas en America/Lima. La página nunca contiene los regalos futuros.
-
-## Pruebas
-
-`npm test`, `npm run test:db` (requiere Docker) y `npm run build`. Antes de compartir, prueba con las dos cuentas reales, verifica que RLS y el bucket son privados y comprueba los flujos de subida y lectura en Supabase.
+Node 22 o superior. `npm ci`, establece `NEXT_PUBLIC_SUPABASE_KEY` y ejecuta `npm run dev`. El sitio usa el subdirectorio `/amor-en-diciembre`. `npm test` ejecuta pruebas de fechas y validación; `npm run test:db` comprueba el esquema de autenticación original en una base aislada con Docker; la variante pública requiere además pruebas de integración contra un proyecto de prueba.
