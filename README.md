@@ -2,7 +2,7 @@
 
 Calendario público de Adviento para GitHub Pages y Supabase. El sitio no requiere cuentas. El panel de edición se abre con un enlace secreto que recibe el propietario; no lo incluyas en código, archivos públicos ni mensajes a destinatarios del calendario. El enlace otorga control completo del contenido; quien lo tenga puede modificarlo. Si se pierde o se comparte por error, debe rotarse el hash en `advent_private.admin_secret` desde Supabase SQL Editor.
 
-Cualquier visitante puede abrir el regalo del día y esta apertura es compartida por todos. Los días pasados sin abrir quedan cerrados. El estado se guarda en Supabase, no en el teléfono. La hora de PostgreSQL se interpreta en America/Lima. No se expone el contenido futuro, y los archivos del bucket `surprises` son privados; los archivos de regalos ya abiertos pueden ser leídos por cualquier visitante del calendario público.
+Cualquier visitante puede abrir el regalo del día y esta apertura es compartida por todos. Los días pasados sin abrir quedan cerrados. El estado se guarda en Supabase, no en el teléfono. Cada sorpresa se habilita a las 10:00 p. m. de su fecha y permanece disponible para abrirse por primera vez hasta la medianoche; la hora de PostgreSQL se interpreta en America/Lima. No se expone el contenido futuro, y los archivos del bucket `surprises` son privados; los archivos de regalos ya abiertos pueden ser leídos por cualquier visitante del calendario público.
 
 ## Configuración
 

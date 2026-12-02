@@ -7,11 +7,12 @@ export function limaDate(now: Date) {
 export function dayState(day: number, now: Date, opened: readonly number[]): DayState {
   if (opened.includes(day)) return 'opened';
   const today = limaDate(now), target = `2026-12-${String(day).padStart(2,'0')}`;
-  return today === target ? 'today' : today > target ? 'missed' : 'locked';
+  const release = Date.parse(`${target}T22:00:00-05:00`);
+  return today === target && now.getTime() >= release ? 'today' : today > target ? 'missed' : 'locked';
 }
 export function nextSurprise(nowMs: number): number | null {
   for(let day=1;day<=25;day++) {
-    const target=Date.parse(`2026-12-${String(day).padStart(2,'0')}T00:00:00-05:00`);
+    const target=Date.parse(`2026-12-${String(day).padStart(2,'0')}T22:00:00-05:00`);
     if(target>nowMs) return target;
   }
   return null;

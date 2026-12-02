@@ -3,10 +3,10 @@ import {dayState,limaDate,nextSurprise,countdown} from '../src/lib/calendar';
 import {giftSchema,embedUrl} from '../src/lib/content';
 describe('December 2026 in Lima',()=>{
  it('starts locked before December',()=>{for(let d=1;d<=25;d++)expect(dayState(d,new Date('2026-12-01T04:59:59Z'),[])).toBe('locked');});
- it('switches exactly at midnight Lima, not UTC',()=>{expect(limaDate(new Date('2026-12-02T04:59:59Z'))).toBe('2026-12-01');expect(dayState(1,new Date('2026-12-01T05:00:00Z'),[])).toBe('today');expect(dayState(2,new Date('2026-12-02T04:59:59Z'),[])).toBe('locked');expect(dayState(2,new Date('2026-12-02T05:00:00Z'),[])).toBe('today');});
+ it('unlocks at 10 p.m. Lima, not midnight or device time',()=>{expect(dayState(1,new Date('2026-12-02T02:59:59Z'),[])).toBe('locked');expect(dayState(1,new Date('2026-12-02T03:00:00Z'),[])).toBe('today');expect(dayState(2,new Date('2026-12-03T02:59:59Z'),[])).toBe('locked');expect(dayState(2,new Date('2026-12-03T03:00:00Z'),[])).toBe('today');});
  it('never unlocks a missed day and preserves opened memories after Christmas',()=>{expect(dayState(1,new Date('2026-12-02T05:00:00Z'),[])).toBe('missed');expect(dayState(1,new Date('2027-01-01T00:00:00Z'),[1])).toBe('opened');});
- it('has exactly one current day for all 25 dates',()=>{for(let d=1;d<=25;d++){const now=new Date(`2026-12-${String(d).padStart(2,'0')}T20:00:00-05:00`);expect(Array.from({length:25},(_,i)=>dayState(i+1,now,[])).filter(s=>s==='today')).toHaveLength(1);}});
- it('finishes after the final release and uses the next Lima midnight',()=>{expect(nextSurprise(Date.parse('2026-12-24T23:59:59-05:00'))).toBe(Date.parse('2026-12-25T05:00:00Z'));expect(nextSurprise(Date.parse('2026-12-25T05:00:00Z'))).toBe(null);expect(countdown(2000,3000)).toEqual({days:0,hours:0,minutes:0,seconds:0});});
+ it('has exactly one current day for all 25 dates',()=>{for(let d=1;d<=25;d++){const now=new Date(`2026-12-${String(d).padStart(2,'0')}T22:30:00-05:00`);expect(Array.from({length:25},(_,i)=>dayState(i+1,now,[])).filter(s=>s==='today')).toHaveLength(1);}});
+ it('counts down to 10 p.m. Lima and ends after the last release',()=>{expect(nextSurprise(Date.parse('2026-12-25T21:59:59-05:00'))).toBe(Date.parse('2026-12-26T03:00:00Z'));expect(nextSurprise(Date.parse('2026-12-26T03:00:00Z'))).toBe(null);expect(countdown(2000,3000)).toEqual({days:0,hours:0,minutes:0,seconds:0});});
 });
 describe('content validation',()=>{
  const base={title:'Para ti',color:'#c7a66b'};const id='00000000-0000-4000-8000-000000000001';
